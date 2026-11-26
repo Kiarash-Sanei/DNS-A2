@@ -38,7 +38,3 @@ missfont.log
 .DS_Store
 
 # Note: report/report.pdf is a deliverable and is intentionally tracked.
-
-report/fonts/
-report/images/
-report/run.sh
