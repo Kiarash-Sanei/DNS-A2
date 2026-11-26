@@ -39,10 +39,11 @@ the exploits re-derive them, but Part 1 targets assume the reference build flags
 .
 ├── E2-1/                         # Part 1: root-shell exploits
 │   ├── target1.c target2.c target3.c gadgets.S  Makefile
-│   └── exploit/
-│       ├── exploit_target1.py / .md   # stack smash + shellcode (execstack)
-│       ├── exploit_target2.py / .md   # off-by-one, 1-byte partial overwrite
-│       └── exploit_target3.py / .md   # ROP under NX
+│   ├── exploit/
+│   │   ├── exploit_target1.py / .md   # stack smash + shellcode (execstack)
+│   │   ├── exploit_target2.py / .md   # off-by-one, 1-byte partial overwrite
+│   │   └── exploit_target3.py / .md   # ROP under NX
+│   └── test.sh                        # builds + fires all 3 exploits (12 assertions)
 ├── E2-2/                         # Part 2: chained bugs + fixes
 │   ├── src/challenge1.c src/challenge2.c   Makefile  examples/
 │   ├── exploit/
@@ -52,6 +53,7 @@ the exploits re-derive them, but Part 1 targets assume the reference build flags
 │   │   ├── src/challenge1.c src/challenge2.c   # patched sources
 │   │   ├── challenge1.patch challenge2.patch   # unified diffs (apply with -p0)
 │   │   └── tests/run_tests.sh                  # 4 tests/challenge (18 assertions)
+│   ├── test.sh                      # end-to-end: exploits WIN -> fix -> exploits fail
 │   └── README.md                 # Part-2-specific notes
 ├── report/                       # single Persian report (XeLaTeX template)
 │   ├── report.tex  run.sh  fonts/  images/
@@ -86,6 +88,18 @@ before the vulnerable function.
 Per-target writeups (cause, offsets, payload layout, viva answers) are in
 `E2-1/exploit/*.md`.
 
+### Tests
+
+```sh
+cd E2-1
+./test.sh            # builds, checks each target's stack flags, fires all 3 exploits (12 assertions)
+sudo ./test.sh       # additionally installs the setuid copies and proves the uid=0(root) escalation
+```
+
+Each exploit ends in a shell; the script drives it with `id; echo <marker>; exit`
+and passes a target iff the marker appears (target3's ret2system chain segfaults
+*after* the shell exits, so success is judged by the marker, not the exit code).
+
 ## Part 2 — build and run (`E2-2/`)
 
 ```sh
@@ -114,6 +128,9 @@ Patched sources live in `E2-2/fix/src/`; unified diffs apply from `E2-2/`:
 
 ```sh
 cd E2-2
+./test.sh                    # end-to-end: exploits WIN -> apply fixes -> exploits fail cleanly
+
+# ...or apply the diffs and run just the patched-binary suite:
 patch -p0 < fix/challenge1.patch
 patch -p0 < fix/challenge2.patch
 ./fix/tests/run_tests.sh     # builds patched binaries, 18 assertions, all green

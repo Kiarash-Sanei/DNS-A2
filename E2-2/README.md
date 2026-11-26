@@ -40,6 +40,11 @@ hard-coded. To point an exploit at a different binary (e.g. the patched one):
 TARGET=fix/build/challenge1 FLAG1='FLAG{x}' python3 exploit/exploit_challenge1.py
 ```
 
+Against a patched binary each exploit exits cleanly (non-zero) with a diagnostic
+instead of `WIN` — e.g. challenge1 reports `leak closed: preview is only 256
+bytes` and challenge2 reports `no pointers leaked (format string failed)` —
+confirming the fix holds.
+
 Per-exploit writeups (cause, offsets, payload layout, answers to the spec
 questions) are in `exploit/exploit_challenge1.md` and
 `exploit/exploit_challenge2.md`.
@@ -69,6 +74,18 @@ Valid inputs still behave exactly as before (normal listing/flatten; `echo`,
 `alias` at indices 0..7 including full 16-byte names, `help`, `quit`).
 
 ## Tests
+
+End-to-end (build → exploits WIN → fixes pass → exploits fail cleanly):
+
+```sh
+./test.sh
+```
+
+Asserts every stage: both exploits WIN against the vulnerable binaries, the fix
+suite passes, and both exploits then fail cleanly (non-zero, no traceback)
+against the patched binaries.
+
+Patched binaries only:
 
 ```sh
 ./fix/tests/run_tests.sh
