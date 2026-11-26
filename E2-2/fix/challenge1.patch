@@ -1,0 +1,47 @@
+--- src/challenge1.c	2026-11-11 23:11:16.000000000 +0330
++++ fix/src/challenge1.c	2026-11-26 17:31:27.013832413 +0330
+@@ -162,20 +162,28 @@
+             printf("%02x", (unsigned char)e->name[j]);
+         printf("  (size=%u comp=%u)\n", e->size, e->comp_size);
+     }
++    /* FIX (bug 1 -- pointer disclosure): only dump the data buffer, never the
++     * output_cb pointer that follows it. Previously this looped over
++     * `sizeof *out`, which printed the 8-byte function pointer and leaked the
++     * PIE base. */
+     printf("workbuf preview: ");
+-    const unsigned char *preview = (const unsigned char *)out;
+-    for (size_t j = 0; j < sizeof *out; ++j)
++    const unsigned char *preview = (const unsigned char *)out->work_buf;
++    for (size_t j = 0; j < sizeof out->work_buf; ++j)
+         printf("%02x", preview[j]);
+     putchar('\n');
+ }
+ 
+ static int flatten(const archive_t *arch, output_state_t *out)
+ {
+-    uint32_t total = 0;
++    /* FIX (bug 2 -- integer overflow): accumulate in size_t (no 32-bit wrap)
++     * and bound against what is actually copied (stored_size), then bound each
++     * individual copy against the remaining room. A valid archive whose stored
++     * bytes fit in WORK_BUFSZ still flattens exactly as before. */
++    size_t total = 0;
+     for (uint32_t i = 0; i < arch->count; ++i)
+-        total += arch->entries[i].size;
++        total += stored_size(&arch->entries[i]);
+     if (total > WORK_BUFSZ) {
+-        printf("ERR: total %u exceeds buffer (%u)\n", total, WORK_BUFSZ);
++        printf("ERR: total %zu exceeds buffer (%u)\n", total, WORK_BUFSZ);
+         return 0;
+     }
+ 
+@@ -183,6 +191,10 @@
+     for (uint32_t i = 0; i < arch->count; ++i) {
+         const entry_t *e = &arch->entries[i];
+         size_t n = stored_size(e);
++        if (n > WORK_BUFSZ - pos) {
++            printf("ERR: flatten write out of bounds\n");
++            return 0;
++        }
+         size_t src = arch->data_base + (size_t)e->offset;
+         memcpy(out->work_buf + pos, arch->file_data + src, n);
+         pos += n;

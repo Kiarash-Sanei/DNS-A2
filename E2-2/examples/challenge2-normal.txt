@@ -1,0 +1,5 @@
+echo hello world
+alias 41414141 0 echo
+AAAA hello from alias
+help
+quit

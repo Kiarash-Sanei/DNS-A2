@@ -1,0 +1,53 @@
+--- src/challenge2.c	2026-11-11 23:08:17.000000000 +0330
++++ fix/src/challenge2.c	2026-11-26 17:31:57.419847224 +0330
+@@ -63,9 +63,10 @@
+ 
+ static void cmd_echo(const char *args)
+ {
+-    /* Deliberately unsafe for the exercise. */
+-    printf(args);
+-    printf("\n");
++    /* FIX (bug 1 -- format string): print the argument as DATA, never as a
++     * format. `echo %p` now prints the literal text "%p". A benign
++     * `echo hello` still prints "hello". */
++    printf("%s\n", args);
+ }
+ 
+ static void cmd_alias(const char *args)
+@@ -74,8 +75,7 @@
+      *   HEX_NAME = hex-encoded bytes for the alias name (up to 32 hex chars → 16 bytes)
+      *   INDEX    = signed integer index into aliases[]
+      *   HANDLER_NAME = "echo" | "alias" | "help" | "quit"
+-     *
+-     * The upper-bound check is intentionally part of the exercise. */
++     */
+     char hex_name[ALIAS_NAMELEN * 2 + 2] = {0};
+     char hname[ALIAS_NAMELEN] = {0};
+     int  index = 0;
+@@ -118,11 +118,14 @@
+         return;
+     }
+ 
+-    /* The inclusive upper bound is intentional for the exercise. */
+-    if (index >= 0 && index <= (int)MAX_ALIASES) {
++    /* FIX (bug 2 -- off-by-one): valid indices are 0..MAX_ALIASES-1. The old
++     * code used `index <= MAX_ALIASES`, letting index==8 write one element
++     * past aliases[] (onto default_handler). A 16-byte alias at index 0..7
++     * still works exactly as before. */
++    if (index >= 0 && index < (int)MAX_ALIASES) {
+         memcpy(g.aliases[index].name, raw, ALIAS_NAMELEN);
+         g.aliases[index].handler = fn;
+-        if (index < (int)MAX_ALIASES && index >= g.alias_count)
++        if (index >= g.alias_count)
+             g.alias_count = index + 1;
+         printf("OK alias %d -> %s\n", index, hname);
+     } else {
+@@ -212,7 +215,7 @@
+         /* ----- resolve handler ----- */
+         cmd_fn handler = lookup_builtin(cmd);
+         if (!handler) handler = lookup_alias(cmd);
+-        if (!handler) handler = g.default_handler;   /* <-- hijacked target */
++        if (!handler) handler = g.default_handler;
+ 
+         if (handler)
+             handler(args);

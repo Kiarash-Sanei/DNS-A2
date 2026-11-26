@@ -1,0 +1,465 @@
+% =========================================================
+%  گزارش تمرین دوم — امنیت داده و شبکه
+%  Build: ./run.sh report.tex
+% =========================================================
+\documentclass[12pt,a4paper]{article}
+
+% ---------- Packages (bidi-sensitive ones must load before xepersian) ----------
+\usepackage[a4paper, top=2.5cm, bottom=2.5cm, left=2.2cm, right=2.2cm, headheight=15pt]{geometry}
+\usepackage[table]{xcolor}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{listings}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{needspace}
+\usepackage{xurl}
+\usepackage[colorlinks=true, linkcolor=accent, urlcolor=accent, citecolor=accent, bookmarksnumbered=true]{hyperref}
+\usepackage{xepersian}
+
+% ---------- Document info ----------
+\newcommand{\university}{دانشگاه صنعتی شریف}
+\newcommand{\faculty}{دانشکده مهندسی کامپیوتر}
+\newcommand{\coursename}{امنیت داده و شبکه}
+\newcommand{\hwtitle}{تمرین دوم}
+\newcommand{\hwsubtitle}{اکسپلویت و اصلاح آسیب‌پذیری‌های حافظه}
+\newcommand{\studentname}{کیارش صانعی}
+\newcommand{\studentid}{۴۰۲۱۰۶۱۵۶}
+\newcommand{\instructors}{سولماز سلیمی}
+\newcommand{\semester}{نیم‌سال پاییز ۱۴۰۵}
+
+% ---------- Colors ----------
+\definecolor{accent}{HTML}{1F4E79}
+\definecolor{accentlight}{HTML}{EAF1F8}
+\definecolor{muted}{HTML}{5F6B7A}
+\definecolor{codebg}{HTML}{F6F8FA}
+\definecolor{rule}{HTML}{C9D3DE}
+
+% ---------- Fonts (bundled Vazirmatn) ----------
+\settextfont[Path=fonts/, Extension=.ttf, UprightFont=*-Regular, BoldFont=*-Bold]{Vazirmatn}
+\setlatintextfont[Path=fonts/, Extension=.ttf, UprightFont=*-Regular, BoldFont=*-Bold]{Vazirmatn}
+\defpersianfont\titlefont[Path=fonts/, Extension=.ttf]{Vazirmatn-Black}
+\defpersianfont\lightfont[Path=fonts/, Extension=.ttf]{Vazirmatn-Light}
+\linespread{1.25}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6em}
+
+% ---------- Section style: \section = question, \subsection = part ----------
+\titleformat{\section}
+  {\needspace{8\baselineskip}\large\bfseries\color{accent}}
+  {\thesection.}{0.5em}{}[{\color{rule}\titlerule[0.8pt]}]
+\titlespacing*{\section}{0pt}{1.6em}{0.8em}
+\titleformat{\subsection}
+  {\normalsize\bfseries\color{accent}}
+  {\thesubsection}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{1.1em}{0.4em}
+\renewcommand{\thesubsection}{(\harfi{subsection})}
+
+% ---------- Header / footer ----------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[R]{\small\color{muted}\coursename\ | \hwtitle}
+\fancyhead[L]{\small\color{muted}\studentname\ | \studentid}
+\fancyfoot[C]{\small\color{muted}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{{\color{rule}\hrule width\headwidth height\headrulewidth}}
+\fancypagestyle{plain}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[C]{\small\color{muted}\thepage}}
+
+% ---------- Lists ----------
+\setlist{itemsep=0.25em, topsep=0.4em}
+\setlist[itemize]{label=\textcolor{accent}{\small$\bullet$}}
+
+% ---------- Boxes ----------
+\newtcolorbox{question}{enhanced, breakable,
+  colback=accentlight, colframe=accentlight, boxrule=0pt, arc=2pt,
+  borderline east={3pt}{0pt}{accent},
+  left=10pt, right=12pt, top=6pt, bottom=6pt, before skip=0.4em, after skip=0.8em}
+\newtcolorbox{note}[1][نکته]{enhanced, breakable,
+  colback=white, colframe=rule, boxrule=0.6pt, arc=2pt,
+  title={#1}, coltitle=accent, colbacktitle=white, fonttitle=\bfseries,
+  attach boxed title to top right={yshift=-2mm, xshift=-4mm},
+  boxed title style={colframe=white, boxrule=0pt},
+  left=10pt, right=10pt, top=6pt, bottom=6pt}
+
+% ---------- Code ----------
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{codebg},
+  frame=single, rulecolor=\color{rule}, framesep=6pt,
+  keywordstyle=\color{accent}\bfseries,
+  commentstyle=\color{muted}\itshape,
+  stringstyle=\color{teal},
+  breaklines=true, showstringspaces=false, columns=fullflexible,
+  tabsize=4, xleftmargin=1.2em
+}
+
+% ---------- Helpers ----------
+\newcommand{\cd}[1]{\lr{\texttt{#1}}}   % inline code / identifiers
+\newcommand{\hx}[1]{\lr{\texttt{#1}}}   % inline hex / addresses
+
+% ---------- Tables ----------
+\newcolumntype{R}{>{\raggedleft\arraybackslash}X}
+\renewcommand{\arraystretch}{1.35}
+
+% =========================================================
+\begin{document}
+
+% ---------- Title page ----------
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{tcolorbox}[enhanced, colback=accent, colframe=accent, arc=0pt, boxrule=0pt,
+  left=18pt, right=18pt, top=16pt, bottom=16pt, halign=center]
+\color{white}
+\includegraphics[height=2.4cm]{images/sharif-logo-white.png}\\[8pt]
+{\large\bfseries\university}\\[2pt]
+{\lightfont\faculty}
+\end{tcolorbox}
+
+\vspace*{2.5cm}
+\begin{center}
+{\Large\color{muted}\coursename}\\[0.8cm]
+{\titlefont\fontsize{38}{46}\selectfont\color{accent}\hwtitle}\\[0.5cm]
+{\large\lightfont\hwsubtitle}\\[0.6cm]
+{\color{accent}\rule{0.35\textwidth}{1.2pt}}
+\end{center}
+
+\vfill
+\begin{center}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{>{\color{muted}}r l}
+نام دانشجو: & \textbf{\studentname} \\
+شماره دانشجویی: & \textbf{\studentid} \\
+مدرس درس: & \instructors \\
+نیم‌سال: & \semester \\
+\end{tabular}
+\end{center}
+\vspace*{1cm}
+\end{titlepage}
+
+% ---------- Table of contents ----------
+\renewcommand{\contentsname}{فهرست مطالب}
+\tableofcontents
+\newpage
+
+% =========================================================
+\section{محیط مرجع و فرض‌های مشترک}
+
+\begin{question}
+جزئیات محیط لینوکس، وضعیت \lr{ASLR} و روش اجرا طبق \lr{README.md} تمرین.
+\end{question}
+
+همهٔ آدرس‌ها و فاصله‌های گزارش‌شده روی محیط مرجع زیر (مطابق \lr{README.md} بسته) به‌دست آمده‌اند:
+
+\begin{itemize}
+    \item لینوکس \lr{x86-64}، \lr{Debian 13}، \lr{GCC 14.2.0}، \lr{glibc 2.41}.
+    \item \lr{ASLR} روشن است: مقدار \cd{/proc/sys/kernel/randomize\_va\_space} برابر \lr{2} است.
+    \item بخش اول با پرچم‌های \cd{-fno-stack-protector -no-pie} (بدون کَنری و بدون \lr{PIE}) ساخته می‌شود؛ \lr{target1} و \lr{target2} با \cd{-z execstack} (پشتهٔ اجرایی) و \lr{target3} با \cd{-z noexecstack} (پشتهٔ \lr{NX}).
+    \item بخش دوم با \cd{-fPIE -pie -Wl,-z,norelro} ساخته می‌شود؛ یعنی \lr{PIE} و \lr{ASLR} فعال‌اند و هر دو اکسپلویت باید آدرس‌ها را در زمان اجرا به‌دست آورند.
+    \item برنامه‌های بخش اول با مجوز \lr{setuid-root} نصب می‌شوند و در هر سه، \cd{setuid(0)} پیش از تابع آسیب‌پذیر فراخوانی می‌شود؛ پس هر شلی که در آن تابع باز شود، \lr{root} است.
+\end{itemize}
+
+\begin{note}[اصل خودکالیبره بودن]
+هیچ آدرسی در اسکریپت‌ها «هاردکد» نشده است: همهٔ آن‌ها با \cd{nm}/\cd{objdump} از خودِ باینری یا با جاروب/نشت در زمان اجرا استخراج می‌شوند و مقدار پرچم‌ها هم از متغیرهای محیطی \lr{FLAG1}/\lr{FLAG2} خوانده می‌شود. بنابراین اعداد زیر «مقدار همان اجرا» هستند و با ساخت مجدد ممکن است جزئی تغییر کنند، ولی اسکریپت‌ها همچنان کار می‌کنند.
+\end{note}
+
+% =========================================================
+\section{بخش اول — هدف ۱: سرریز پشته و تزریق شل‌کد (\lr{target1})}
+
+\begin{question}
+برنامه با \cd{strcpy} ورودی را در بافر ۱۲۸ بایتی کپی می‌کند؛ باینری بدون \lr{PIE} و با پشتهٔ اجرایی است.
+(الف) با \lr{gdb} و الگوی چرخه‌ای فاصلهٔ ابتدای بافر تا آدرس بازگشت را پیدا کنید.
+(ب) \lr{payload}ی بسازید که شل‌کد را اجرا و شل \lr{root} بدهد؛ چیدمان را رسم و نقش \lr{NOP sled} را توضیح دهید.
+(ج) توضیح دهید توقف \cd{strcpy} در اولین بایت صفر چه محدودیتی ایجاد می‌کند و چرا با این محدودیت بازنویسی آدرس بازگشت ممکن است.
+\end{question}
+
+\subsection{علت آسیب‌پذیری}
+تابع \cd{greet} با \cd{strcpy(buf, name)} کل ورودی را بدون کنترل طول در بافر ۱۲۸ بایتی کپی می‌کند. چون کَنری وجود ندارد، سرریز می‌تواند آدرس بازگشت ذخیره‌شدهٔ تابع را بازنویسی کند و جریان کنترل را بدزدد.
+
+\subsection{فرض‌های اجرا}
+مهاجم محلی خودش باینری \lr{setuid} را اجرا می‌کند، پس می‌تواند شخصیت (\lr{personality}) فرایند فرزند را کنترل کند. اسکریپت هدف را زیر \cd{setarch -R} اجرا می‌کند تا پرچم \cd{ADDR\_NO\_RANDOMIZE} ست شود؛ این پرچم \lr{ASLR} را خاموش می‌کند و از طریق \cd{execve} به فرزند \lr{setuid} هم ارث می‌رسد. محیط حداقلی و ثابت (فقط \lr{PATH}) نگه داشته می‌شود تا طول \lr{argv}/\lr{envp} پشته را جابه‌جا نکند.
+
+\subsection{فاصله‌ها و آدرس‌های محاسبه‌شده}
+از دیس‌اسمبلی: \cd{sub \$0x90,\%rsp} و \cd{lea -0x80(\%rbp),\%rax} (آدرس داده‌شده به \cd{strcpy})، پس \cd{buf = rbp-0x80}.
+
+\begin{table}[H]\centering
+\begin{tabularx}{\textwidth}{>{\bfseries}r R}
+\toprule\rowcolor{accentlight}
+\textbf{کمیت} & \textbf{مقدار} \\ \midrule
+ابتدای بافر & \hx{rbp-0x80} (فاصله ۰) \\
+\lr{saved RBP} & فاصلهٔ ۱۲۸ \\
+آدرس بازگشت (\lr{RET}) & فاصلهٔ \textbf{۱۳۶} \\
+طول \lr{NOP sled} & ۷۶۸ بایت \\
+طول شل‌کد & ۲۶ بایت (بدون بایت صفر) \\
+آدرس فرودِ همین اجرا & \hx{0x7fffffffea80} (زیر \lr{setarch -R}) \\
+\bottomrule
+\end{tabularx}\caption{فاصله‌ها و اعداد هدف ۱}\end{table}
+
+\textbf{روش الگوی چرخه‌ای:} یک الگوی غیرتکراری ۳۰۰ بایتی (\lr{De~Bruijn}) به‌عنوان ورودی داده می‌شود؛ پس از کرش در \cd{ret}، چهار بایت موجود در جایگاه بازگشت (مثلاً \lr{"Iaaa"}) را در الگو می‌یابیم و اندیس آن، یعنی ۱۳۶، همان فاصله است. این دقیقاً همان عددی است که از دیس‌اسمبلی هم به‌دست می‌آید.
+
+\subsection{چیدمان \lr{payload}}
+\begin{latin}
+\begin{lstlisting}
+offset 0                     136     144                              ~938
++-----------------------------+-------+-----------------------------------+
+|   'A' * 136  (padding)      |  RET  |  NOP sled (768 B)  |  shellcode    |
++-----------------------------+-------+-----------------------------------+
+                                 |       ^---- landing zone (inside input[]) ^
+                                 +-----> an address somewhere inside the sled
+\end{lstlisting}
+\end{latin}
+
+\textbf{نکتهٔ کلیدی (محل واقعی اجرای شل‌کد):} دو نسخه از بایت‌های ما روی پشته است. \cd{fread} کل فایل را در \cd{input[1024]} می‌ریزد (بدون توقف روی صفر)، ولی \cd{strcpy} فقط تا اولین صفر در \cd{buf} کپی می‌کند. پس \lr{sled} و شل‌کد از نسخهٔ \cd{input[]} اجرا می‌شوند و کار \cd{strcpy} فقط نوشتن ۶ بایت معنادار آدرس بازگشت است.
+
+\textbf{نقش \lr{NOP sled}:} چون آدرس دقیق فرود کمی نامعلوم است، به‌جای هدف‌گیری دقیقِ شل‌کد ۲۶ بایتی، یک میدان بزرگ ۷۶۸ بایتی از \cd{0x90} (دستور \lr{nop}) می‌گذاریم؛ اگر \lr{CPU} هرجای این میدان فرود بیاید، بایت‌به‌بایت تا شل‌کد سُر می‌خورد. این کار برد فرود را بسیار بزرگ و اکسپلویت را مقاوم می‌کند.
+
+\subsection{پاسخ پرسش (ج): محدودیت بایت صفر در \cd{strcpy}}
+\textbf{محدودیت:} \cd{strcpy} بایت‌به‌بایت تا اولین \cd{0x00} کپی می‌کند؛ پس هر بایت صفر در میانهٔ \lr{payload} بقیهٔ کپی را قطع می‌کند. یعنی تا و شاملِ آخرین بایتی که باید نوشته شود، نباید هیچ بایت صفری باشد.
+
+\textbf{چرا بازنویسی همچنان ممکن است:} تنها چیزی که \cd{strcpy} باید برساند، آدرس بازگشت است و بایت‌های معنادار یک آدرس پشته به‌طور طبیعی بدون صفرند. آدرسی مثل \hx{0x00007fffffffea80} در حافظه به‌صورت little-endian می‌شود \hx{80 ea ff ff ff 7f 00 00}؛ دو بایت صفر در \emph{بالاترین} و \emph{آخرین} جایگاه‌اند. پس \cd{strcpy} ابتدا ۱۳۶ بایت \lr{padding} و سپس ۶ بایت معنادار آدرس را می‌نویسد و تازه آن‌گاه به اولین صفر می‌رسد و می‌ایستد. چون دو بایت بالایی جایگاه بازگشت از قبل روی پشته صفر بودند، توقف در همان‌جا آدرس کامل و درست را باقی می‌گذارد. شل‌کد هم اصلاً به \cd{strcpy} وابسته نیست چون \cd{fread} آن را کامل در \cd{input[]} ریخته است (و برای احتیاط با \lr{xor/push/pop} بدون صفر هم نوشته شده است).
+
+% =========================================================
+\section{بخش اول — هدف ۲: سرریز یک‌بایتی و بازنویسی جزئی اشاره‌گر (\lr{target2})}
+
+\begin{question}
+بافر ۱۲۸ بایت است و تابع کپی حداکثر ۱۳۷ بایت می‌نویسد؛ آخرین بایت روی کم‌ارزش‌ترین بایت آدرس بازگشت می‌افتد و برنامه یک مسیر پنهان برای \cd{system("/bin/sh")} دارد.
+(الف) محل بایت اضافی و آدرس مسیر پنهان را بیابید.
+(ب) \lr{payload}ی بسازید که با تغییر همان یک بایت مسیر پنهان را اجرا و شل \lr{root} بدهد.
+(ج) با باینری مرجع و آدرس‌های همان اجرا نشان دهید چرا تغییر یک بایت کافی است و به افشای آدرس کامل نیاز نیست.
+\end{question}
+
+\subsection{علت آسیب‌پذیری}
+در \cd{copy\_n}، طول به \cd{cap}=۱۳۶ محدود می‌شود ولی شرط حلقه \cd{i <= len} است (نه \cd{<})، پس اندیس‌های ۰ تا ۱۳۶ یعنی \textbf{۱۳۷} بایت در بافر ۱۲۸ بایتی نوشته می‌شود: یک خطای \lr{off-by-one} کلاسیک.
+
+\subsection{فرض‌های اجرا}
+باینری \lr{no-PIE} است، پس آدرس‌ها ثابت‌اند و به نشت نیاز نیست. ورودی باید دست‌کم ۱۳۷ بایت باشد تا نوشتن روی اندیس ۱۳۶ رخ دهد. اسکریپت هدف را مستقیماً \cd{exec} می‌کند تا شلِ باز شده به ترمینال وصل شود.
+
+\subsection{فاصله‌ها و آدرس‌های محاسبه‌شده}
+\begin{table}[H]\centering
+\begin{tabularx}{\textwidth}{>{\bfseries}r R}
+\toprule\rowcolor{accentlight}
+\textbf{کمیت} & \textbf{مقدار (باینری مرجع)} \\ \midrule
+فاصلهٔ بایت اضافی (\lr{buf}=۱۲۸ + \lr{saved RBP}=۸) & \textbf{۱۳۶} \\
+آدرس بازگشت عادی \cd{parse} & \hx{0x4013c4} \\
+بلوک پنهان \cd{system("/bin/sh")} & \hx{0x401395} \\
+بایت بازنویسی‌شده (\lr{LSB}) & \hx{0xc4} $\rightarrow$ \hx{0x95} \\
+طول \lr{payload} & ۱۳۷ بایت \\
+\bottomrule
+\end{tabularx}\caption{فاصله‌ها و اعداد هدف ۲}\end{table}
+
+اسکریپت این دو آدرس را از دیس‌اسمبلی می‌خواند: محل بازگشت = دستور بعد از \cd{call <parse>}، و بلوک پنهان = \cd{lea ...,\%rax} که رشتهٔ \lr{"/bin/sh"} را بار می‌کند و بلافاصله پیش از \cd{call <system@plt>} است.
+
+\subsection{چیدمان \lr{payload}}
+\begin{latin}
+\begin{lstlisting}
+payload = b"A" * 136 + bytes([0x95])     # 137 bytes total
+          \_____ 128 buf + 8 saved RBP __/ \_ overwrites return-address LSB
+\end{lstlisting}
+\end{latin}
+
+\subsection{پاسخ پرسش (ج): چرا یک بایت کافی است و به افشای آدرس نیازی نیست}
+بازنویسی جزئی اشاره‌گر: ما فقط کم‌ارزش‌ترین بایت آدرس بازگشت را کنترل می‌کنیم. اگر مقصد موردنظر در \emph{همان صفحهٔ ۲۵۶ بایتی} باشد، تنها بایت پایین فرق می‌کند و هفت بایت بالا از قبل روی پشته درست‌اند. در این باینری:
+\begin{latin}
+\begin{lstlisting}
+normal return : 0x4013c4   ... 40 13 c4
+hidden shell  : 0x401395   ... 40 13 95
+                                     ^^  only the low byte differs
+\end{lstlisting}
+\end{latin}
+هر دو در صفحهٔ \hx{0x4013xx} هستند (چون باینری \lr{no-PIE} است و آدرس‌ها ثابت‌اند). پس تغییر \hx{0xc4}$\rightarrow$\hx{0x95} آدرس بازگشت را به بلوک پنهان می‌برد، بدون هیچ نشتِ آدرس. اسکریپت پیش از شلیک، شرط \lr{(ret\_site >> 8) == (hidden >> 8)} را بررسی می‌کند تا مطمئن شود هر دو در یک صفحه‌اند.
+
+% =========================================================
+\section{بخش اول — هدف ۳: سرریز پشته زیر \lr{NX} با \lr{ROP} (\lr{target3})}
+
+\begin{question}
+برنامه با \cd{memcpy} در بافر ۱۲۸ بایتی کپی می‌کند و پشته اجرایی نیست.
+(الف) با \lr{checksec} محافظت‌ها را بررسی و فاصلهٔ بافر تا آدرس بازگشت را بیابید.
+(ب) یک زنجیرهٔ \lr{ROP} برای اجرای \cd{system("/bin/sh")} بسازید که شل \lr{root} بدهد.
+(ج) نقش \cd{pop rdi; ret} در ارسال آرگومان و علت نیاز به \cd{ret} اضافی برای هم‌ترازی پشته را توضیح دهید و بگویید \lr{NX} جلوی چه کاری را می‌گیرد.
+\end{question}
+
+\subsection{علت آسیب‌پذیری و محافظت‌ها}
+\cd{process} کل فایل را با \cd{memcpy} در بافر ۱۲۸ بایتی می‌ریزد؛ همان سرریز هدف ۱ (فاصلهٔ آدرس بازگشت ۱۳۶). خروجی \lr{checksec}: \textbf{بدون کَنری}، \textbf{بدون \lr{PIE}}، و \textbf{\lr{NX} روشن} (\cd{GNU\_STACK} برابر \lr{RW} و نه \lr{RWE}، به‌خاطر \cd{-z noexecstack}). پس می‌توان آدرس بازگشت را بازنویسی کرد ولی نمی‌توان شل‌کدِ روی پشته را اجرا کرد.
+
+\subsection{فاصله‌ها و آدرس‌های محاسبه‌شده}
+\begin{table}[H]\centering
+\begin{tabularx}{\textwidth}{>{\bfseries}r R}
+\toprule\rowcolor{accentlight}
+\textbf{عنصر} & \textbf{آدرس} \\ \midrule
+فاصلهٔ آدرس بازگشت & ۱۳۶ \\
+\cd{pop rdi ; ret} (\lr{gadget\_pop\_rdi}) & \hx{0x401304} \\
+\cd{ret} (\lr{gadget\_ret}، برای هم‌ترازی) & \hx{0x401306} \\
+\cd{system@plt} & \hx{0x401060} \\
+رشتهٔ \lr{"/bin/sh"} (از \cd{get\_shell}) & \hx{0x402004} \\
+\bottomrule
+\end{tabularx}\caption{گجت‌ها و آدرس‌های هدف ۳}\end{table}
+
+همهٔ آدرس‌ها از باینری استخراج می‌شوند: گجت‌ها با \cd{nm}، \cd{system@plt} با \cd{objdump}، و آدرس رشته از کامنت \cd{lea} در \cd{get\_shell}.
+
+\subsection{چیدمان \lr{payload} (زنجیرهٔ \lr{ROP})}
+\begin{latin}
+\begin{lstlisting}
+offset 136 -> 0x401304   # pop rdi ; ret
+offset 144 -> 0x402004   #   value popped into RDI = &"/bin/sh"
+offset 152 -> 0x401306   # ret  (16-byte stack realignment pad)
+offset 160 -> 0x401060   # system@plt  ->  system("/bin/sh")
+
+payload = b"A"*136 + p64(pop_rdi) + p64(binsh) + p64(ret_pad) + p64(system)
+\end{lstlisting}
+\end{latin}
+
+\subsection{پاسخ پرسش (ج): نقش \cd{pop rdi; ret}، هم‌ترازی، و \lr{NX}}
+\textbf{\cd{pop rdi; ret}:} در قرارداد فراخوانی \lr{System~V~AMD64} اولین آرگومان تابع در رجیستر \cd{rdi} می‌رود. این گجت مقدار بعدی روی پشته (آدرس \lr{"/bin/sh"}) را در \cd{rdi} می‌گذارد و سپس با \cd{ret} به عنصر بعدی زنجیره (\cd{system}) می‌پرد؛ یعنی ابزار دقیقِ ساختن آرگومان است.
+
+\textbf{\cd{ret} اضافی برای هم‌ترازی:} \lr{ABI} حکم می‌کند هنگام اجرای \cd{call}، رجیستر \cd{rsp} باید مضرب ۱۶ باشد. تابع \cd{system} در \lr{glibc} دستورهای \lr{SSE} مثل \cd{movaps} دارد که روی پشتهٔ ناهم‌تراز خطا (\lr{fault}) می‌دهند. وقتی \cd{process} به زنجیرهٔ ما باز می‌گردد \cd{rsp} مضرب ۱۶ است و هر آدرس ۸ بایتی که مصرف می‌شود هم‌ترازی را عوض می‌کند؛ یک \cd{ret} خالیِ اضافی یک جایگاه ۸ بایتی دیگر مصرف می‌کند تا هنگام ورود به \cd{system} دوباره هم‌تراز شویم. (بدون آن، همان زنجیره با \lr{SIGSEGV} داخل \lr{libc} کرش می‌کند.)
+
+\textbf{\lr{NX} جلوی چه چیزی را می‌گیرد:} \lr{NX}/\lr{W\textasciicircum X} اجرای بایت‌هایی را که مهاجم روی پشته/هیپ نوشته است متوقف می‌کند (همان روش هدف ۱). اما جلوی \emph{استفادهٔ مجدد از کدِ از پیش اجراییِ} برنامه و کتابخانه‌ها (یعنی \lr{ROP}/\lr{ret2libc}) را نمی‌گیرد؛ به همین دلیل \lr{NX} باید با \lr{ASLR+PIE} و کَنری همراه شود تا مؤثر باشد، که این باینری هیچ‌کدام را ندارد.
+
+% =========================================================
+\section{بخش دوم — چالش ۱: \lr{pkgview} (\lr{challenge1})}
+
+\begin{question}
+برنامه فایل \lr{PKG1} را می‌خواند، \lr{entry}ها را فهرست و داده‌هایشان را در بافر ۲۵۶ بایتی کنار هم می‌گذارد.
+(الف) افشای اشاره‌گر تابع در خروجی \lr{preview} و سرریز عدد صحیح در \cd{flatten} را تحلیل کنید.
+(ب) با ترکیب افشای آدرس و سرریز بافر، مقدار \cd{output\_cb} را تغییر دهید تا \cd{win\_output} اجرا و پرچم چاپ شود.
+(ج) بررسی اندازه‌ها و محدودهٔ خواندن/نوشتن را اصلاح کنید.
+\end{question}
+
+\subsection{تحلیل دو آسیب‌پذیری (پاسخ (الف))}
+\textbf{آسیب‌پذیری ۱ — افشای اشاره‌گر تابع:} تابع \cd{list\_entries} کل ساختار \cd{output\_state\_t} را به‌صورت hex چاپ می‌کند (\lr{"workbuf preview:"}). این ساختار \cd{\{ unsigned char work\_buf[256]; output\_fn output\_cb; \}} است و حلقه روی \cd{sizeof *out} یعنی ۲۶۴ بایت می‌چرخد. پس ۸ بایت آخرِ \lr{preview} همان \cd{output\_cb} = آدرس زمان‌اجرای \cd{normal\_output} است و پایهٔ \lr{PIE} را لو می‌دهد.
+
+\textbf{آسیب‌پذیری ۲ — سرریز عدد صحیح در \cd{flatten}:} نگهبان به‌صورت \cd{total += entries[i].size; if (total > 256) bail} است، اما \cd{total} از نوع \cd{uint32\_t} است. \cd{parse\_pkg} شرط \cd{comp\_size <= size} و جا شدن هر \lr{entry} در فایل را بررسی می‌کند ولی \emph{مجموع} اندازه‌ها را نه. دو \lr{entry} که مجموع اندازه‌شان $2^{32}$ شود، \cd{total} را به صفر سرریز می‌کنند و از نگهبان رد می‌شوند، در حالی که کپی‌های واقعی اجرا می‌شوند.
+
+\subsection{فرض‌های اجرا}
+محیط \lr{PIE+ASLR} است. مهاجم هم فایل اول (روی \lr{argv}) و هم مسیر فایل دوم (روی \lr{stdin}) را می‌دهد؛ این دقیقاً تعامل عادی برنامه است. پرچم از \lr{FLAG1} خوانده می‌شود.
+
+\subsection{آدرس‌ها و اعداد محاسبه‌شده}
+\begin{table}[H]\centering
+\begin{tabularx}{\textwidth}{>{\bfseries}r R}
+\toprule\rowcolor{accentlight}
+\textbf{کمیت} & \textbf{مقدار} \\ \midrule
+فاصلهٔ \cd{normal\_output} در ایمیج & \hx{+0x13c9} \\
+فاصلهٔ \cd{win\_output} در ایمیج & \hx{+0x144d} \\
+اختلاف ثابت (\lr{delta}) & \hx{0x84} \\
+جایگاه \cd{output\_cb} در ساختار & بایت ۲۵۶ \\
+اندازهٔ \lr{entry0} / \lr{entry1} & \hx{size=264,comp=0} / \hx{size=0xFFFFFEF8,comp=1} \\
+مجموع سرریزشده & \hx{264 + 0xFFFFFEF8 = 0x1\_0000\_0000 = 0} \\
+\bottomrule
+\end{tabularx}\caption{اعداد چالش ۱}\end{table}
+\lr{base = leaked\_normal\_output - 0x13c9} و \lr{\&win\_output = leaked + 0x84}.
+
+\subsection{چیدمان \lr{payload} و ترکیب دو باگ}
+\begin{latin}
+\begin{lstlisting}
+PKG1 hdr(16) | entry0 rec(44)   | entry1 rec(44)        |       data (264 B)
+count=2,     | off=0,size=264,  | off=0,size=0xFFFFFEF8,| [0..255]  filler
+hdr=104,     | comp=0 -> st=264 | comp=1  -> stored=1   | [256..263] &win_output
+base=104     |                  |                       |
+   memcpy copies data[0..263] into:  work_buf[0..255]  then  output_cb[256..263] = &win_output
+\end{lstlisting}
+\end{latin}
+گردش کار: (۱) اجرای \cd{challenge1 FIRST.pkg} و خواندن خط \lr{preview} و نشت \cd{\&normal\_output}؛ (۲) محاسبهٔ \cd{\&win\_output}؛ (۳) ساخت \lr{SECOND.pkg} با آدرس جاسازی‌شده در \lr{data[256:264]}؛ (۴) دادن مسیر آن به پرسش برنامه؛ (۵) \cd{flatten} مقدار \cd{output\_cb} را بازنویسی و همان‌جا \cd{out->output\_cb(...)} فراخوانی می‌شود $\rightarrow$ چاپ \lr{WIN}. \textbf{هر دو باگ لازم‌اند}: نشت آدرسی را می‌دهد که سرریز باید بنویسد.
+
+\subsection{اصلاح کد و چرا اکسپلویت دیگر کار نمی‌کند (پاسخ (ج))}
+\begin{itemize}
+    \item \textbf{بستن نشت:} در \cd{list\_entries} حلقه روی \cd{sizeof out->work\_buf} (۲۵۶ بایت) می‌چرخد، نه \cd{sizeof *out}؛ پس اشاره‌گر \cd{output\_cb} دیگر چاپ نمی‌شود و زیر \lr{ASLR} آدرسی برای محاسبهٔ \cd{win\_output} در دست نیست.
+    \item \textbf{بستن سرریز:} در \cd{flatten} انباشت در \cd{size\_t} (بدون سرریز ۳۲ بیتی) و بر مبنای \cd{stored\_size} انجام می‌شود و هر کپی هم در برابر فضای باقی‌مانده بررسی می‌شود؛ پس ترفند سرریز دیگر از نگهبان ۲۵۶ رد نمی‌شود و \cd{output\_cb} هرگز بازنویسی نمی‌گردد.
+\end{itemize}
+
+% =========================================================
+\section{بخش دوم — چالش ۲: \lr{minish} (\lr{challenge2})}
+
+\begin{question}
+برنامه دستورهای \cd{echo}, \cd{alias}, \cd{help}, \cd{quit} را می‌پذیرد و دستور ناشناخته را به \cd{default\_handler} می‌فرستد.
+(الف) آسیب‌پذیری \lr{format string} در \cd{echo} و خطای \lr{off-by-one} در بررسی اندیس \cd{alias} را تحلیل کنید (نام \lr{alias} حداکثر ۱۶ بایت و ورودی ۱۶ بایتی هم باید درست کار کند).
+(ب) این دو را ترکیب کنید تا دستور ناشناخته به \cd{win\_handler} برسد و پرچم چاپ شود.
+(ج) نحوهٔ چاپ ورودی و بررسی اندیس را اصلاح کنید.
+\end{question}
+
+\subsection{تحلیل دو آسیب‌پذیری (پاسخ (الف))}
+\textbf{آسیب‌پذیری ۱ — \lr{format string}:} \cd{cmd\_echo} می‌کند \cd{printf(args)} با قالبِ تحت کنترل مهاجم. \cd{echo \%p \%p ...} رجیسترها و پشته را به‌صورت اشاره‌گر خام چاپ می‌کند.
+
+\textbf{آسیب‌پذیری ۲ — \lr{off-by-one} در اندیس:} در \cd{cmd\_alias} شرط \cd{index >= 0 \&\& index <= MAX\_ALIASES} است (یعنی $\le 8$) در حالی که اندیس‌های معتبر \lr{aliases[]} از ۰ تا ۷ هستند. اندیس ۸ یک عنصر فراتر از آرایه می‌نویسد. طبق چیدمان ساختار سراسری، \cd{aliases[8].name} دقیقاً روی \cd{\&default\_handler} (بایت ۱۹۲) می‌افتد.
+
+\subsection{فرض‌های اجرا و چیدمان سراسری}
+\lr{PIE+ASLR} فعال است؛ هر دو آدرس باید در زمان اجرا به‌دست آیند. چیدمان سراسری عمداً در یک ساختار است:
+\begin{table}[H]\centering
+\begin{tabularx}{\textwidth}{>{\bfseries}r R}
+\toprule\rowcolor{accentlight}
+\textbf{عضو} & \textbf{فاصله} \\ \midrule
+\cd{aliases[0..7]} & بایت ۰ (هر عنصر ۲۴ بایت = ۱۹۲ بایت) \\
+\cd{default\_handler} & بایت ۱۹۲ (شروع \cd{aliases[8].name}) \\
+\cd{alias\_count} & بایت ۲۰۰ \\
+\cd{\_pad[12]} & بایت ۲۰۴ \\
+\bottomrule
+\end{tabularx}\caption{چیدمان ساختار سراسری \lr{minish}}\end{table}
+
+\subsection{آدرس‌ها و اعداد محاسبه‌شده}
+\begin{table}[H]\centering
+\begin{tabularx}{\textwidth}{>{\bfseries}r R}
+\toprule\rowcolor{accentlight}
+\textbf{کمیت} & \textbf{مقدار} \\ \midrule
+فاصلهٔ \cd{win\_handler} در ایمیج & \hx{+0x1795} \\
+فاصلهٔ \cd{cmd\_echo} در ایمیج & \hx{+0x1349} \\
+محل بازگشتِ فراخوانی غیرمستقیم (\cd{call *\%rdx}) & \hx{+0x1a8f} \\
+جایگاه نشت در \lr{format string} & \cd{\%9\$p} \\
+اندیس \lr{off-by-one} & ۸ \\
+\bottomrule
+\end{tabularx}\caption{اعداد چالش ۲}\end{table}
+\lr{base = leaked\_ret - 0x1a8f} و \lr{\&win\_handler = base + 0x1795}. اسکریپت جایگاهی را برمی‌گزیند که ۱۲ بیت پایینش با \hx{0xa8f} بخواند (۱۲ بیت زیر \lr{ASLR} ثابت است) و با جایگاهِ \cd{cmd\_echo} آن را بازبینی می‌کند.
+
+\subsection{چیدمان \lr{payload} و ترکیب دو باگ}
+\begin{latin}
+\begin{lstlisting}
+echo %1$p %2$p ... %40$p            # leak -> &win_handler (via base)
+alias <hex(p64(win)+0+0)> 8 echo    # off-by-one: default_handler = &win_handler
+trigger_win                         # unknown cmd -> default_handler() = win_handler
+
+raw[0..7]  -> default_handler  = &win_handler
+raw[8..11] -> alias_count      = 0   (so lookup_alias scans nothing)
+raw[12..15]-> _pad             = 0
+\end{lstlisting}
+\end{latin}
+پس از بازنویسی، دستور ناشناختهٔ \cd{trigger\_win} از \cd{lookup\_builtin} و (با \cd{alias\_count=0}) از \cd{lookup\_alias} رد می‌شود و به \cd{default\_handler} = \cd{win\_handler} می‌رسد $\rightarrow$ چاپ \lr{WIN}. \textbf{هر دو باگ لازم‌اند}: \lr{off-by-one} توان نوشتن ۸ بایت را می‌دهد و \lr{format string} می‌گوید چه بنویسیم.
+
+\subsection{اصلاح کد و چرا اکسپلویت دیگر کار نمی‌کند (پاسخ (ج))}
+\begin{itemize}
+    \item \textbf{\lr{format string}:} \cd{cmd\_echo} به \cd{printf("\%s\textbackslash n", args)} تغییر می‌کند؛ \cd{echo \%p} حالا متن تحت‌اللفظی را چاپ می‌کند و هیچ اشاره‌گری لو نمی‌رود، پس پایهٔ \lr{PIE} به‌دست نمی‌آید.
+    \item \textbf{\lr{off-by-one}:} شرط به \cd{index < MAX\_ALIASES} اصلاح می‌شود؛ اندیس ۸ رد می‌شود و \cd{default\_handler} هرگز بازنویسی نمی‌گردد. نام ۱۶ بایتی \lr{alias} در اندیس‌های ۰ تا ۷ کماکان درست کار می‌کند.
+\end{itemize}
+
+% =========================================================
+\section{اصلاح و تست بخش دوم}
+
+\begin{question}
+فایل \lr{patch}، توضیح اینکه چرا اکسپلویت دیگر موفق نمی‌شود، و دست‌کم سه تست برای هر چالش شامل ورودی معتبر و حالت خطا.
+\end{question}
+
+فایل‌های وصله در \cd{E2-2/fix/} هستند: \cd{challenge1.patch} و \cd{challenge2.patch} (قابل اعمال از \cd{E2-2/} با \cd{patch -p0 < fix/challenge1.patch}). توضیح «چرا اکسپلویت دیگر کار نمی‌کند» در دو زیربخش قبل آمد. مجموعهٔ تست با \cd{./fix/tests/run\_tests.sh} اجرا می‌شود و برای هر چالش چهار تست دارد (مجموعاً ۱۸ ادعا، همگی سبز):
+
+\begin{table}[H]\centering
+\begin{tabularx}{\textwidth}{>{\bfseries}r X}
+\toprule\rowcolor{accentlight}
+\textbf{چالش} & \textbf{تست‌ها} \\ \midrule
+\lr{challenge1} & ۱) ورودی معتبر: فهرست و \cd{flatten} بستهٔ نمونه (چاپ \lr{OUTPUT}، بدون \lr{WIN})؛ ۲) امنیتی: بستهٔ سرریز عدد صحیح رد می‌شود (\lr{exceeds buffer})؛ ۳) خطا: \lr{magic} نامعتبر رد می‌شود؛ ۴) نشت بسته شده: طول \lr{preview} دقیقاً ۲۵۶ بایت است. \\
+\lr{challenge2} & ۱) ورودی معتبر: \cd{echo} و \cd{alias} در اندیس معتبر؛ ۲) ورودی معتبر: نام کامل ۱۶ بایتی \lr{alias}؛ ۳) امنیتی: \cd{echo \%p} حالا تحت‌اللفظی چاپ می‌شود (بدون نشت)؛ ۴) امنیتی: اندیس ۸ رد و دستور ناشناخته بی‌اثر می‌ماند (بدون \lr{WIN}). \\
+\bottomrule
+\end{tabularx}\caption{خلاصهٔ تست‌های بخش دوم}\end{table}
+
+% ---------- References ----------
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{منابع و پیوست‌ها}
+\section*{منابع و پیوست‌ها}
+\begin{itemize}
+    \item کدِ اکسپلویت‌ها و شرح خط‌به‌خط: \cd{E2-1/exploit/} و \cd{E2-2/exploit/} (فایل‌های \cd{.py} و \cd{.md}).
+    \item وصله‌ها و تست‌ها: \cd{E2-2/fix/}.
+    \item راهنمای اجرا و وابستگی‌ها: \cd{README.md} (ریشهٔ پروژه).
+    \item \lr{System V AMD64 ABI} — قرارداد فراخوانی و هم‌ترازی پشته.
+\end{itemize}
+
+\end{document}

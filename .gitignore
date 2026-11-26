@@ -1,0 +1,44 @@
+# ---- Build outputs ----
+E2-1/build/
+E2-2/build/
+E2-2/fix/build/
+*.o
+*.obj
+
+# ---- Generated test artifacts ----
+E2-2/fix/tests/*.pkg
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+
+# ---- Exploit scratch files (temp payloads) ----
+t1_*
+t2_*
+t3_*
+c1_first_*.pkg
+c1_second_*.pkg
+
+# ---- LaTeX intermediates (report/) ----
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.bbl
+*.blg
+*.synctex.gz
+missfont.log
+
+# ---- Editor / OS cruft ----
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Note: report/report.pdf is a deliverable and is intentionally tracked.
+
+report/fonts/
+report/images/
+report/run.sh
